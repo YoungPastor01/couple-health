@@ -810,15 +810,15 @@
 
 <!-- ===== v4 상단 탭 ===== -->
 <nav class="v4-tabs" role="tablist">
-  <button class="v4-tab-btn active" data-tab="meals" role="tab">🍴 식사</button>
+  <button class="v4-tab-btn active" data-tab="foods" role="tab">🥗 식품</button>
+  <button class="v4-tab-btn" data-tab="meals" role="tab">🍴 식사</button>
   <button class="v4-tab-btn" data-tab="shopping" role="tab">🛒 장보기</button>
   <button class="v4-tab-btn" data-tab="favorites" role="tab">⭐ 즐겨찾기</button>
-  <button class="v4-tab-btn" data-tab="foods" role="tab">🥗 식품</button>
   <button class="v4-tab-btn" data-tab="reference" role="tab">📖 참고(v3)</button>
 </nav>
 
 <!-- ===== 탭 1: 식사 ===== -->
-<div id="tab-meals" class="v4-tab-panel active container">
+<div id="tab-meals" class="v4-tab-panel container">
   <div class="page-header" style="border-radius:12px;margin-bottom:20px;">
     <h1>🍴 식사 — 110개 레시피 + 외식 + 회복식</h1>
     <div class="subtitle">공유 50 · 목양 30 · 토양 30 · 외식 60 · 명절 10 · 회복식 8</div>
@@ -868,12 +868,6 @@
         <span class="v4-chip" data-val="쉬움">쉬움</span>
         <span class="v4-chip" data-val="보통">보통</span>
         <span class="v4-chip" data-val="어려움">어려움</span>
-      </div>
-      <span style="font-size:0.85rem;color:#666;margin-left:14px;">상황:</span>
-      <div class="v4-chip-group" id="f-occasion">
-        <span class="v4-chip" data-val="일상">일상</span>
-        <span class="v4-chip" data-val="주말">주말</span>
-        <span class="v4-chip" data-val="손님">손님</span>
       </div>
     </div>
     <div class="v4-filter-row">
@@ -946,7 +940,7 @@
 </div>
 
 <!-- ===== 탭 4: 식품 사전 ===== -->
-<div id="tab-foods" class="v4-tab-panel container">
+<div id="tab-foods" class="v4-tab-panel active container">
   <div class="page-header" style="border-radius:12px;margin-bottom:20px;">
     <h1>🥗 8체질 식품 사전</h1>
     <div class="subtitle">채소·과일·육류·곡류 등 — 목양/토양 등급과 근거를 한눈에</div>
@@ -18037,7 +18031,7 @@ const App = (() => {
       document.querySelectorAll('.v4-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => Tabs.switch(btn.dataset.tab));
       });
-      const saved = read(LS.activeTab, 'meals');
+      const saved = read(LS.activeTab, 'foods');
       Tabs.switch(saved);
     },
     switch(name) {
