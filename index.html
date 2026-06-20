@@ -483,6 +483,103 @@
 .v4-badge.mok-only { background: #e3f2fd; color: #0d47a1; }
 .v4-badge.to-only { background: #fff3e0; color: #c06000; }
 
+/* 식품 사전 — 등급 뱃지 (ground truth 기반) */
+.v4-food-card {
+  background: white;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+  cursor: pointer;
+  transition: all 0.2s;
+  border-top: 4px solid #2d4a6b;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v4-food-card:hover { transform: translateY(-2px); box-shadow: 0 4px 18px rgba(0,0,0,0.12); }
+.v4-food-card .ff-name {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #1a2636;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.v4-food-card .ff-icon { font-size: 1.2rem; }
+.v4-food-card .ff-cat {
+  font-size: 0.78rem;
+  color: #6c8298;
+  font-weight: 600;
+}
+.v4-food-card .ff-grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.v4-food-card .ff-share {
+  font-size: 0.78rem;
+  color: #555;
+  margin-top: 2px;
+}
+.v4-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: white;
+}
+.v4-grade-badge .gb-label {
+  font-size: 0.68rem;
+  opacity: 0.9;
+  font-weight: 500;
+}
+.v4-grade-OO { background: #1b5e20; }
+.v4-grade-O  { background: #2e7d32; }
+.v4-grade-tri { background: #f57c00; }
+.v4-grade-X  { background: #d84315; }
+.v4-grade-XX { background: #c62828; }
+.v4-grade-q  { background: #757575; }
+.v4-food-card.border-OO { border-top-color: #1b5e20; }
+.v4-food-card.border-O  { border-top-color: #2e7d32; }
+.v4-food-card.border-tri { border-top-color: #f57c00; }
+.v4-food-card.border-X  { border-top-color: #d84315; }
+.v4-food-card.border-XX { border-top-color: #c62828; }
+.v4-food-card.border-q  { border-top-color: #757575; }
+
+.v4-food-grade-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 0.9rem;
+}
+.v4-food-grade-table th, .v4-food-grade-table td {
+  border: 1px solid #e0e6ed;
+  padding: 8px 10px;
+  text-align: left;
+}
+.v4-food-grade-table th { background: #f5f8fb; color: #2d4a6b; font-weight: 600; }
+.v4-food-alias {
+  font-size: 0.85rem;
+  color: #6c8298;
+  margin-bottom: 6px;
+}
+.v4-food-alt {
+  display: inline-block;
+  background: #f0f4f8;
+  padding: 4px 10px;
+  border-radius: 14px;
+  margin: 3px 4px 3px 0;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  color: #2d4a6b;
+}
+.v4-food-alt:hover { background: #e3eaf3; border-color: #c9d4e0; }
+
 /* 별점 */
 .v4-stars { display: inline-flex; gap: 2px; }
 .v4-star {
@@ -716,6 +813,7 @@
   <button class="v4-tab-btn active" data-tab="meals" role="tab">🍴 식사</button>
   <button class="v4-tab-btn" data-tab="shopping" role="tab">🛒 장보기</button>
   <button class="v4-tab-btn" data-tab="favorites" role="tab">⭐ 즐겨찾기</button>
+  <button class="v4-tab-btn" data-tab="foods" role="tab">🥗 식품</button>
   <button class="v4-tab-btn" data-tab="reference" role="tab">📖 참고(v3)</button>
 </nav>
 
@@ -847,7 +945,68 @@
   </div>
 </div>
 
-<!-- ===== 탭 4: 참고(v3 전체) ===== -->
+<!-- ===== 탭 4: 식품 사전 ===== -->
+<div id="tab-foods" class="v4-tab-panel container">
+  <div class="page-header" style="border-radius:12px;margin-bottom:20px;">
+    <h1>🥗 8체질 식품 사전</h1>
+    <div class="subtitle">채소·과일·육류·곡류 등 — 목양/토양 등급과 근거를 한눈에</div>
+  </div>
+
+  <div class="v4-info-banner">💡 카드를 클릭하면 8체질 등급·근거·대체재·관련 레시피가 열립니다. 카테고리 chip으로 빠르게 좁혀보세요.</div>
+
+  <!-- 검색·필터 -->
+  <div class="v4-filter">
+    <h3>🔍 식품 검색 · 필터</h3>
+    <div class="v4-filter-row">
+      <input type="text" id="ff-text" placeholder="예: 체리, 부추, 파프리카, 양배추..." />
+      <span id="ff-count" style="margin-left:auto;font-size:0.9rem;color:#666;font-weight:600;"></span>
+    </div>
+    <div class="v4-filter-row">
+      <label>체질
+        <select id="ff-constitution">
+          <option value="all">둘 다 (전체)</option>
+          <option value="mok-safe">목양 안전 (OO·O)</option>
+          <option value="to-safe">토양 안전 (OO·O)</option>
+          <option value="shareable">공유 가능 (둘 다 O 이상)</option>
+        </select>
+      </label>
+      <label>정렬
+        <select id="ff-sort">
+          <option value="name">가나다순</option>
+          <option value="category">카테고리순</option>
+          <option value="grade">등급 좋은 순</option>
+        </select>
+      </label>
+    </div>
+    <div class="v4-filter-row">
+      <span style="font-size:0.85rem;color:#666;">등급 표시:</span>
+      <div class="v4-chip-group" id="ff-grade">
+        <span class="v4-chip active" data-val="OO">OO</span>
+        <span class="v4-chip active" data-val="O">O</span>
+        <span class="v4-chip active" data-val="△">△</span>
+        <span class="v4-chip active" data-val="X">X</span>
+        <span class="v4-chip active" data-val="XX">XX</span>
+        <span class="v4-chip active" data-val="?">확인필요</span>
+      </div>
+    </div>
+    <div class="v4-filter-row">
+      <button class="v4-btn" id="ff-reset">필터 초기화</button>
+    </div>
+  </div>
+
+  <!-- 카테고리 chip 그룹 -->
+  <div class="v4-filter">
+    <h3>🏷 카테고리 (클릭하여 좁히기 · 다중 선택 OR)</h3>
+    <div class="v4-chip-group" id="ff-categories"></div>
+  </div>
+
+  <!-- 카드 그리드 -->
+  <div class="v4-section-head" id="ff-grid-head">식품 (0개)</div>
+  <div class="v4-card-grid" id="ff-grid"></div>
+  <div id="ff-empty" class="v4-empty" style="display:none;">조건에 맞는 식품이 없어요. 필터를 완화해 보세요.</div>
+</div>
+
+<!-- ===== 탭 5: 참고(v3 전체) ===== -->
 <div id="tab-reference" class="v4-tab-panel container">
   <div class="page-header" style="border-radius:12px;margin-bottom:20px;">
     <h1>📖 v3 전체 참고 — 17개 섹션 보존</h1>
@@ -12267,6 +12426,5589 @@ function buildAllRecipes() {
 const RECIPES_ALL = buildAllRecipes();
 console.log('Total recipes:', RECIPES_ALL.length);
 
+// ========== 8체질 식품 사전 (placeholder — 워커G1 inject 대기) ==========
+// 통합 시 이 const 만 데이터로 교체. foods 항목 형태:
+// { id, name, icon, category, alias:[], mok_grade, to_grade, mok_note, to_note,
+//   ground_truth, alternatives:[name, ...], caution }
+// NOTE: 위쪽 v3 영역에 array 형태 const FOODS 가 이미 존재하므로 이름 충돌 회피 위해 FOOD_DICT 사용.
+const FOOD_DICT = {
+  "foods": [
+    {
+      "id": "food_001",
+      "name": "소고기",
+      "icon": "🥩",
+      "category": "육류·가금류",
+      "alias": [
+        "우육",
+        "쇠고기",
+        "비프"
+      ],
+      "mok_grade": "OO",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 2023.10.11. 목양 OO 핵심 단백질, 토양 OO 핵심 단백질",
+      "alternatives": [
+        "오리(목양)",
+        "장어(공유)"
+      ],
+      "caution": "지방 적은 부위 권장(목살·앞다리·안심)",
+      "shared": "최적",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_002",
+      "name": "돼지고기",
+      "icon": "🥩",
+      "category": "육류·가금류",
+      "alias": [
+        "돈육",
+        "포크"
+      ],
+      "mok_grade": "△",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △(자주 먹으면 간 지방 부담), 토양 OO 핵심 단백질. 처방지에 '모든 육식 OK'면 처방지 우선",
+      "alternatives": [
+        "소고기(공유)"
+      ],
+      "caution": "목양은 주2~3회·지방 적은 부위",
+      "shared": "조건부(목양 빈도 제한)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_003",
+      "name": "닭고기",
+      "icon": "🥩",
+      "category": "육류·가금류",
+      "alias": [
+        "계육",
+        "치킨",
+        "닭"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX 절대금기",
+      "alternatives": [
+        "소고기(공유)",
+        "오리(목양)"
+      ],
+      "caution": "공유불가",
+      "shared": "공유불가(토양 XX)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_004",
+      "name": "오리고기",
+      "icon": "🥩",
+      "category": "육류·가금류",
+      "alias": [
+        "오리",
+        "압육",
+        "덕"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX 절대금기",
+      "alternatives": [
+        "소고기(공유)"
+      ],
+      "caution": "공유불가",
+      "shared": "공유불가(토양 XX)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_005",
+      "name": "양고기",
+      "icon": "🥩",
+      "category": "육류·가금류",
+      "alias": [
+        "양",
+        "램",
+        "머튼"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "권도원 자료: 양고기는 따뜻한 성질 — 목양 호환 가능, 토양은 열성 육류 부담",
+      "alternatives": [
+        "소고기(공유)"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_006",
+      "name": "염소고기",
+      "icon": "🥩",
+      "category": "육류·가금류",
+      "alias": [
+        "흑염소",
+        "산양"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 XX(흑염소). 목양 추정 O(보양 육류)",
+      "alternatives": [
+        "소고기(공유)"
+      ],
+      "caution": "공유불가",
+      "shared": "공유불가(토양 XX)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_007",
+      "name": "개고기",
+      "icon": "🥩",
+      "category": "육류·가금류",
+      "alias": [
+        "견육",
+        "구육"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 XX. 목양 보양 육류 — 단 식문화상 권장 아님",
+      "alternatives": [
+        "소고기(공유)"
+      ],
+      "caution": "공유불가",
+      "shared": "공유불가(토양 XX)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_008",
+      "name": "칠면조",
+      "icon": "🥩",
+      "category": "육류·가금류",
+      "alias": [
+        "터키"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "닭과 유사한 가금류 — 목양 호환, 토양은 가금류 전반 부담",
+      "alternatives": [
+        "소고기(공유)"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_009",
+      "name": "메추리",
+      "icon": "🥩",
+      "category": "육류·가금류",
+      "alias": [
+        "메추라기",
+        "쿠웨일"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "소형 가금류 — 닭과 유사 분류",
+      "alternatives": [
+        "소고기(공유)"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_010",
+      "name": "장어(민물)",
+      "icon": "🐟",
+      "category": "민물수산",
+      "alias": [
+        "풍천장어",
+        "민물장어"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 O. 공유 단백질",
+      "alternatives": [
+        "소고기"
+      ],
+      "caution": "바닷장어(아나고)는 별개",
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_011",
+      "name": "잉어",
+      "icon": "🐟",
+      "category": "민물수산",
+      "alias": [
+        "리어"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 민물생선 카테고리 — 목양 O, 토양 O",
+      "alternatives": [
+        "붕어",
+        "장어(민물)"
+      ],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_012",
+      "name": "붕어",
+      "icon": "🐟",
+      "category": "민물수산",
+      "alias": [
+        "크루시안"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 민물생선 카테고리",
+      "alternatives": [
+        "잉어",
+        "장어(민물)"
+      ],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_013",
+      "name": "미꾸라지",
+      "icon": "🐟",
+      "category": "민물수산",
+      "alias": [
+        "추어"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 민물생선 — 목양 O 명시",
+      "alternatives": [
+        "장어(민물)"
+      ],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_014",
+      "name": "메기",
+      "icon": "🐟",
+      "category": "민물수산",
+      "alias": [
+        "캐트피쉬"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "민물생선 카테고리 동일 분류",
+      "alternatives": [
+        "민물생선"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_015",
+      "name": "가물치",
+      "icon": "🐟",
+      "category": "민물수산",
+      "alias": [
+        "스네이크헤드"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "민물생선 카테고리",
+      "alternatives": [
+        "민물생선"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_016",
+      "name": "쏘가리",
+      "icon": "🐟",
+      "category": "민물수산",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "민물생선 카테고리",
+      "alternatives": [
+        "민물생선"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_017",
+      "name": "송어",
+      "icon": "🐟",
+      "category": "민물수산",
+      "alias": [
+        "트라우트"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "민물생선 카테고리",
+      "alternatives": [
+        "민물생선"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_018",
+      "name": "바다생선(흰살 전체)",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "대구",
+        "명태",
+        "조기",
+        "갈치",
+        "광어",
+        "우럭",
+        "도미"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX 바다 전면 금지, 토양 OO 핵심 단백질",
+      "alternatives": [
+        "소고기(공유)",
+        "장어(공유)"
+      ],
+      "caution": "목양 절대금기",
+      "shared": "공유불가(목양 XX)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_019",
+      "name": "고등어",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "등푸른생선"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 등푸른생선 — 목양 XX, 토양 OO",
+      "alternatives": [
+        "소고기"
+      ],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_020",
+      "name": "꽁치",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "사우리"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_021",
+      "name": "삼치",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_022",
+      "name": "참치",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "다랑어",
+        "튜나"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_023",
+      "name": "연어",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "새먼"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_024",
+      "name": "갈치",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "커틀라스피쉬"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_025",
+      "name": "조기",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "굴비"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_026",
+      "name": "광어",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "넙치"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선 흰살",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_027",
+      "name": "우럭",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "조피볼락"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_028",
+      "name": "도미",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "참돔"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_029",
+      "name": "대구",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "코드"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선 흰살",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_030",
+      "name": "명태",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "북어",
+        "동태",
+        "황태",
+        "코다리"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_031",
+      "name": "복어",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "퍼퍼",
+        "후구"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 OO 명시, 목양 바다 전면 XX",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_032",
+      "name": "멸치",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "앤초비"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 바다생선",
+      "alternatives": [],
+      "caution": "목양 금지(국물도 제외)",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_033",
+      "name": "조개류(패류)",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "바지락",
+        "모시조개",
+        "대합",
+        "꼬막",
+        "홍합"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX, 토양 OO",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_034",
+      "name": "굴",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "석화",
+        "오이스터"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX, 토양 O",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_035",
+      "name": "전복",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "아발론"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "패류 카테고리 — 토양 패류 O 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_036",
+      "name": "홍합",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "섭조개",
+        "머슬"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "패류 카테고리",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_037",
+      "name": "게",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "꽃게",
+        "대게",
+        "킹크랩"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX 갑각, 토양 O",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_038",
+      "name": "새우",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "쉬림프",
+        "프론"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX, 토양 O",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_039",
+      "name": "가재",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "랍스터",
+        "바닷가재"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "갑각류 카테고리",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_040",
+      "name": "낙지",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "옥토퍼스"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX 연체동물, 토양 O 추정",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_041",
+      "name": "오징어",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "스퀴드",
+        "칼라마리"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_042",
+      "name": "문어",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [
+        "옥토퍼스"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX",
+      "alternatives": [],
+      "caution": "목양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_043",
+      "name": "주꾸미",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "연체동물 카테고리",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_044",
+      "name": "꼴뚜기",
+      "icon": "🐠",
+      "category": "바다수산·갑각·연체",
+      "alias": [],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "연체동물 카테고리",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_045",
+      "name": "미역",
+      "icon": "🌊",
+      "category": "해조류",
+      "alias": [
+        "와카메"
+      ],
+      "mok_grade": "△",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_046",
+      "name": "다시마",
+      "icon": "🌊",
+      "category": "해조류",
+      "alias": [
+        "곤포",
+        "켈프"
+      ],
+      "mok_grade": "△",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 금지",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_047",
+      "name": "김",
+      "icon": "🌊",
+      "category": "해조류",
+      "alias": [
+        "노리",
+        "해태"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △, 토양 △",
+      "alternatives": [],
+      "caution": "양쪽 소량",
+      "shared": "제한적 공유",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_048",
+      "name": "톳",
+      "icon": "🌊",
+      "category": "해조류",
+      "alias": [
+        "히지키"
+      ],
+      "mok_grade": "△",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "해조류 카테고리 — 토양 해조류 부담",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_049",
+      "name": "파래",
+      "icon": "🌊",
+      "category": "해조류",
+      "alias": [
+        "청태"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "김과 유사 분류",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "제한적 공유",
+      "source": "추정"
+    },
+    {
+      "id": "food_050",
+      "name": "매생이",
+      "icon": "🌊",
+      "category": "해조류",
+      "alias": [],
+      "mok_grade": "△",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "해조류 — 토양 부담",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_051",
+      "name": "우뭇가사리",
+      "icon": "🌊",
+      "category": "해조류",
+      "alias": [
+        "한천",
+        "아가르"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "해조류 가공품",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "제한적 공유",
+      "source": "추정"
+    },
+    {
+      "id": "food_052",
+      "name": "꼬시래기",
+      "icon": "🌊",
+      "category": "해조류",
+      "alias": [],
+      "mok_grade": "△",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "해조류",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_053",
+      "name": "쌀(백미)",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "백미",
+        "흰쌀",
+        "멥쌀"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 곡류 핵심",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능(핵심 주식)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_054",
+      "name": "밀가루",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "통밀",
+        "박력분",
+        "강력분"
+      ],
+      "mok_grade": "OO",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 OO, 토양 O",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_055",
+      "name": "보리",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "맥",
+        "발리"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O",
+      "alternatives": [
+        "쌀",
+        "귀리(공유)"
+      ],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_056",
+      "name": "메밀",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "벅휘트",
+        "소바"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O",
+      "alternatives": [
+        "쌀"
+      ],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_057",
+      "name": "귀리",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "오트",
+        "오트밀"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org v4 공유 곡류 확정",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_058",
+      "name": "호밀",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "라이",
+        "호밀빵"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X",
+      "alternatives": [
+        "밀가루(공유)"
+      ],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_059",
+      "name": "현미",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "브라운라이스"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [
+        "백미(공유)"
+      ],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_060",
+      "name": "찹쌀",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "글루티너스라이스"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [
+        "백미(공유)"
+      ],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_061",
+      "name": "수수",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "소르고"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 △",
+      "alternatives": [
+        "백미"
+      ],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_062",
+      "name": "옥수수",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "콘",
+        "메이즈"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 △",
+      "alternatives": [
+        "백미"
+      ],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_063",
+      "name": "율무",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "의이인",
+        "욥의눈물"
+      ],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O 명시. 토양 자료 미상",
+      "alternatives": [
+        "귀리(공유)"
+      ],
+      "caution": "토양 미상",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_064",
+      "name": "콩(대두)",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "대두",
+        "소이빈",
+        "흰콩"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 콩류 공유",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_065",
+      "name": "완두",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "완두콩",
+        "피"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 콩류",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_066",
+      "name": "강낭콩",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "키드니빈"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 콩류",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_067",
+      "name": "검은콩",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "서리태",
+        "블랙빈"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "콩류 분류 — 일반적으로 공유",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_068",
+      "name": "팥",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "적두",
+        "아즈키"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX, 토양 △→O 상향",
+      "alternatives": [],
+      "caution": "목양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_069",
+      "name": "녹두",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "멍빈"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 O. 목양은 차가운 성질로 부담",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_070",
+      "name": "기장",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "밀렛"
+      ],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "잡곡류 — 목양 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_071",
+      "name": "조",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "좁쌀",
+        "폭스테일"
+      ],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "잡곡류",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_072",
+      "name": "퀴노아",
+      "icon": "🌾",
+      "category": "곡류",
+      "alias": [
+        "퀴노어"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "중성 잡곡 — 양쪽 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_073",
+      "name": "우유",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "밀크"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 유제품",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_074",
+      "name": "버터",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "버터",
+        "무염버터"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_075",
+      "name": "치즈",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "체다",
+        "모짜렐라",
+        "파마산"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_076",
+      "name": "요거트",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "요구르트",
+        "플레인요거트"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "유제품 카테고리 — 우유 호환 따름",
+      "alternatives": [],
+      "caution": "무가당 권장",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_077",
+      "name": "생크림",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "휘핑크림"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "유제품 카테고리",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_078",
+      "name": "연유",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "콘덴스밀크"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "가공 유제품",
+      "alternatives": [],
+      "caution": "당분 주의",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_079",
+      "name": "분유",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "밀크파우더"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "유제품 가공",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_080",
+      "name": "산양유",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "염소우유",
+        "고트밀크"
+      ],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "유제품 호환 추정 — 토양 자료 없음",
+      "alternatives": [
+        "우유"
+      ],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_081",
+      "name": "계란(전란)",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "달걀",
+        "에그"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 단백질",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_082",
+      "name": "계란 노른자",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "에그욕",
+        "난황"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 노른자 명시 O",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_083",
+      "name": "계란 흰자",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [
+        "에그화이트",
+        "난백"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "계란 카테고리",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_084",
+      "name": "메추리알",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "알류 카테고리",
+      "alternatives": [
+        "계란"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_085",
+      "name": "오리알",
+      "icon": "🥛",
+      "category": "유제품·계란",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "오리는 목양 O 토양 XX. 알은 보수적",
+      "alternatives": [
+        "계란"
+      ],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_086",
+      "name": "두부",
+      "icon": "🫘",
+      "category": "두류·발효",
+      "alias": [
+        "연두부",
+        "순두부",
+        "모두부"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 단백질",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_087",
+      "name": "두유",
+      "icon": "🫘",
+      "category": "두류·발효",
+      "alias": [
+        "콩우유",
+        "소이밀크"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O 명시. 토양 콩류 O 따라 O",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_088",
+      "name": "콩나물",
+      "icon": "🌱",
+      "category": "나물·새싹",
+      "alias": [
+        "대두나물",
+        "빈스프라우트"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "콩 발아 — 양쪽 콩류 O 따라 호환. 사용자 명시 항목",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_089",
+      "name": "숙주",
+      "icon": "🌱",
+      "category": "나물·새싹",
+      "alias": [
+        "녹두나물",
+        "머그빈스프라우트"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "녹두 발아 — 녹두 등급(목양 X, 토양 O) 따름",
+      "alternatives": [
+        "콩나물"
+      ],
+      "caution": "목양 부담",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_090",
+      "name": "청보리싹",
+      "icon": "🌱",
+      "category": "나물·새싹",
+      "alias": [
+        "보리새싹",
+        "월그래스"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "보리 등급 따름 — 목양 X에서 새싹은 △ 완화",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_091",
+      "name": "브로콜리싹",
+      "icon": "🌱",
+      "category": "나물·새싹",
+      "alias": [
+        "브로콜리스프라우트"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "양배추과 — 목양 X, 토양 OO 따름",
+      "alternatives": [],
+      "caution": "목양 부담",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_092",
+      "name": "알팔파",
+      "icon": "🌱",
+      "category": "나물·새싹",
+      "alias": [
+        "알팔파스프라우트"
+      ],
+      "mok_grade": "확인 필요",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "콩과 — 토양 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_093",
+      "name": "무순",
+      "icon": "🌱",
+      "category": "나물·새싹",
+      "alias": [
+        "무싹"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "무 등급(목양 OO, 토양 O) 따름",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_094",
+      "name": "된장",
+      "icon": "🫘",
+      "category": "두류·발효",
+      "alias": [
+        "미소"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 발효식품",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_095",
+      "name": "청국장",
+      "icon": "🫘",
+      "category": "두류·발효",
+      "alias": [
+        "담북장"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "콩 발효 — 된장 호환 따름",
+      "alternatives": [
+        "된장"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_096",
+      "name": "낫토",
+      "icon": "🫘",
+      "category": "두류·발효",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "콩 발효",
+      "alternatives": [
+        "된장"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_097",
+      "name": "간장",
+      "icon": "🫘",
+      "category": "두류·발효",
+      "alias": [
+        "진간장",
+        "국간장",
+        "양조간장",
+        "쇼유"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "콩 발효 양념 — 양쪽 허용 양념으로 분류",
+      "alternatives": [
+        "소금"
+      ],
+      "caution": "염도 주의",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_098",
+      "name": "고추장",
+      "icon": "🫘",
+      "category": "두류·발효",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 고추장·쌈장 X. 고추는 목양 △",
+      "alternatives": [
+        "된장(공유)"
+      ],
+      "caution": "토양 부담",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_099",
+      "name": "쌈장",
+      "icon": "🫘",
+      "category": "두류·발효",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 X 명시",
+      "alternatives": [
+        "된장(공유)"
+      ],
+      "caution": "토양 부담",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_100",
+      "name": "춘장",
+      "icon": "🫘",
+      "category": "두류·발효",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "콩 발효+양념 — 양념 영향",
+      "alternatives": [
+        "된장"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_101",
+      "name": "배추",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "김치배추",
+        "나파"
+      ],
+      "mok_grade": "X",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 OO 핵심",
+      "alternatives": [
+        "무·당근(공유)"
+      ],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_102",
+      "name": "양배추",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "캐비지",
+        "카발",
+        "양배추쌈"
+      ],
+      "mok_grade": "X",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 OO",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_103",
+      "name": "상추",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "꽃상추",
+        "로메인",
+        "적상추"
+      ],
+      "mok_grade": "X",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 OO",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_104",
+      "name": "봄동",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "봄동배추"
+      ],
+      "mok_grade": "X",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "배추 변종 — 배추 등급 따름. 사용자 명시 항목",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_105",
+      "name": "청경채",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "복초이",
+        "팍초이"
+      ],
+      "mok_grade": "X",
+      "to_grade": "OO",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "배추과 잎채소",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_106",
+      "name": "케일",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "곱슬케일"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "양배추과 잎채소",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_107",
+      "name": "치커리",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "엔다이브",
+        "앤다이브"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "쓴맛 잎채소 — 토양 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_108",
+      "name": "시금치",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "스피니치"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 양쪽 △",
+      "alternatives": [],
+      "caution": "양쪽 소량",
+      "shared": "제한적 공유",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_109",
+      "name": "근대",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "스위스차드"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "시금치과 잎채소",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_110",
+      "name": "아욱",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "잎채소",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_111",
+      "name": "머위",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "머우",
+        "버터버"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "산나물 잎채소",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_112",
+      "name": "깻잎",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "들깻잎",
+        "페릴라"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 양쪽 △. 토양 향신류 주의",
+      "alternatives": [],
+      "caution": "양쪽 소량",
+      "shared": "제한적 공유",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_113",
+      "name": "미나리",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "워터드롭워트"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △, 토양 O",
+      "alternatives": [],
+      "caution": "목양 소량",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_114",
+      "name": "부추",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "정구지",
+        "차이브"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 양쪽 △. 사용자 명시 항목",
+      "alternatives": [],
+      "caution": "양쪽 소량",
+      "shared": "제한적 공유",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_115",
+      "name": "취나물",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "참취",
+        "곰취"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 O. 목양은 잎채소 부담 추정",
+      "alternatives": [],
+      "caution": "목양 소량",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_116",
+      "name": "두릅",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "참두릅"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 O",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_117",
+      "name": "고사리",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "브래컨",
+        "페른"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_118",
+      "name": "무청",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "시래기"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_119",
+      "name": "셀러리",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "샐러리"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_120",
+      "name": "아스파라거스",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "중성 줄기채소 — 양쪽 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_121",
+      "name": "쑥",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "애엽",
+        "머그워트"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "온성 약재성 잎 — 목양 호환, 토양 향신류 부담",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_122",
+      "name": "쑥갓",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "크라운데이지"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "향 있는 잎채소",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_123",
+      "name": "방아잎",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "배초향"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 △ 명시",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_124",
+      "name": "고수",
+      "icon": "🥬",
+      "category": "잎채소·줄기",
+      "alias": [
+        "실란트로",
+        "코리앤더"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 △ 명시",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_125",
+      "name": "파슬리",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "파셀리",
+        "컬리파슬리"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "향신 잎채소 — 토양 향신류 주의",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_126",
+      "name": "무",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "래디시(대형)",
+        "다이콘"
+      ],
+      "mok_grade": "OO",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 OO, 토양 O",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능(목양 핵심)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_127",
+      "name": "당근",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "캐럿"
+      ],
+      "mok_grade": "OO",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 OO, 토양 O",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_128",
+      "name": "연근",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "로터스루트"
+      ],
+      "mok_grade": "OO",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 OO, 토양 O",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_129",
+      "name": "감자",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "포테이토"
+      ],
+      "mok_grade": "OO",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 OO 핵심, 토양 △",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가(토양 △)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_130",
+      "name": "고구마",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "스위트포테이토"
+      ],
+      "mok_grade": "OO",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 OO 핵심, 토양 X",
+      "alternatives": [
+        "감자(목양)"
+      ],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_131",
+      "name": "마",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "산약",
+        "얌"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 X",
+      "alternatives": [],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_132",
+      "name": "토란",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "타로"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_133",
+      "name": "도라지",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "길경"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_134",
+      "name": "더덕",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "사삼"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_135",
+      "name": "우엉",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "버독"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 X",
+      "alternatives": [],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_136",
+      "name": "비트",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "붉은무",
+        "비트루트"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O. 토양 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_137",
+      "name": "콜라비",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "순무양배추"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "양배추과 — 목양 X, 토양 OO 따름",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_138",
+      "name": "순무",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "터닙"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "무류 — 무 등급 따름",
+      "alternatives": [
+        "무"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_139",
+      "name": "래디시",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "적환무"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "무류",
+      "alternatives": [
+        "무"
+      ],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_140",
+      "name": "돼지감자",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [
+        "뚱딴지",
+        "예루살렘아티초크"
+      ],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "감자류 — 목양 호환",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_141",
+      "name": "야콘",
+      "icon": "🥕",
+      "category": "뿌리·서류",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "뿌리채소 — 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_142",
+      "name": "생강",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "진저"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX 향신료 전면",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_143",
+      "name": "마늘",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "갈릭"
+      ],
+      "mok_grade": "OO",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 OO 핵심, 토양 O 명시",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능(핵심)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_144",
+      "name": "토마토",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "방울토마토",
+        "대추토마토"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 X",
+      "alternatives": [],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_145",
+      "name": "가지",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "에그플랜트"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 △",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_146",
+      "name": "애호박",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "쥬키니",
+        "주키니"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 채소",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_147",
+      "name": "단호박",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "밤호박",
+        "카보차"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 채소",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_148",
+      "name": "늙은호박",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "청둥호박",
+        "펌프킨"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 채소",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_149",
+      "name": "파프리카",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "벨페퍼",
+        "컬러피망"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 △ 명시. 사용자 명시 항목",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_150",
+      "name": "피망",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "청피망",
+        "그린페퍼"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "파프리카 동일 분류",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_151",
+      "name": "오이",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "큐컴버",
+        "청오이"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_152",
+      "name": "여주",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "고야",
+        "비터멜론"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "쓴맛 박과 — 토양 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_153",
+      "name": "아보카도",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "에버카도"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 채소",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_154",
+      "name": "완두콩(꼬투리)",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "스냅피",
+        "스노피"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "완두 등급 따름",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_155",
+      "name": "브로콜리",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "양배추과 — 목양 X, 토양 OO 따름",
+      "alternatives": [],
+      "caution": "목양 부담",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_156",
+      "name": "콜리플라워",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "꽃양배추"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "양배추과",
+      "alternatives": [],
+      "caution": "목양 부담",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_157",
+      "name": "방울양배추",
+      "icon": "🍅",
+      "category": "열매채소·박류",
+      "alias": [
+        "브뤼셀스프라우트"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "양배추과",
+      "alternatives": [],
+      "caution": "목양 부담",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_158",
+      "name": "고추",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "청양고추",
+        "풋고추",
+        "홍고추",
+        "고춧가루"
+      ],
+      "mok_grade": "△",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_159",
+      "name": "송이버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "송이",
+        "마쓰타케"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 송이 O 명시",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_160",
+      "name": "표고버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "표고",
+        "시이타케"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 표고 O 명시",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_161",
+      "name": "느타리버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "느타리",
+        "오이스터버섯"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 느타리 O 명시",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_162",
+      "name": "새송이버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "킹오이스터",
+        "에링기"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "느타리과 — 공유 버섯 카테고리",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_163",
+      "name": "팽이버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "에노키"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "일반 식용버섯 — 토양 일반 O",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_164",
+      "name": "양송이버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "머쉬룸",
+        "화이트버튼"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "일반 식용버섯",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_165",
+      "name": "목이버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "블랙펑거스",
+        "우드이어"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "일반 식용버섯",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_166",
+      "name": "꽃송이버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "스파라시스"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "식용버섯",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_167",
+      "name": "동충하초",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "코디셉스"
+      ],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "보양 약재버섯 — 목양 호환",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_168",
+      "name": "영지버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "불로초",
+        "링지"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O 명시 (반대 케이스)",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_169",
+      "name": "차가버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [
+        "차가",
+        "이누노투스"
+      ],
+      "mok_grade": "확인 필요",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "약재버섯 — 토양 호환",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_170",
+      "name": "상황버섯",
+      "icon": "🍄",
+      "category": "버섯류",
+      "alias": [],
+      "mok_grade": "확인 필요",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "약재버섯",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_171",
+      "name": "배",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "신고",
+        "원황",
+        "페어"
+      ],
+      "mok_grade": "OO",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 OO 핵심, 토양 O. 천연 연육제",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능(핵심)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_172",
+      "name": "사과",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "부사",
+        "홍옥",
+        "애플"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [
+        "배(공유)"
+      ],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_173",
+      "name": "귤",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "감귤",
+        "만다린"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_174",
+      "name": "오렌지",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "네이블"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_175",
+      "name": "자몽",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "그레이프프루트"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_176",
+      "name": "레몬",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_177",
+      "name": "라임",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_178",
+      "name": "한라봉",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "천혜향",
+        "레드향"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "감귤류 동일 분류",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_179",
+      "name": "망고",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_180",
+      "name": "리치",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "여지",
+        "라이치"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 과일",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_181",
+      "name": "수박",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "워터멜론"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △, 토양 O",
+      "alternatives": [],
+      "caution": "목양 소량",
+      "shared": "제한적 공유",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_182",
+      "name": "메론",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "멜론",
+        "머스크멜론",
+        "머스카멜론"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △, 토양 O. 사용자 명시 항목",
+      "alternatives": [],
+      "caution": "목양 소량",
+      "shared": "제한적 공유",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_183",
+      "name": "참외",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "코리안멜론"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 O 명시. 사용자 명시 항목",
+      "alternatives": [],
+      "caution": "목양 소량",
+      "shared": "제한적 공유",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_184",
+      "name": "바나나",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 O. 목양 △ 추정(열대과일)",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_185",
+      "name": "키위",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "골드키위",
+        "그린키위"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "신맛 과일 — 토양 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_186",
+      "name": "파인애플",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "파인"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "열대 과일",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_187",
+      "name": "딸기",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "스트로베리"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △, 토양 O",
+      "alternatives": [],
+      "caution": "목양 소량",
+      "shared": "제한적 공유",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_188",
+      "name": "블루베리",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "블루베리잼"
+      ],
+      "mok_grade": "확인 필요",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 O 명시. 목양 자료 없음 — 추정 △. 사용자 명시 항목",
+      "alternatives": [],
+      "caution": "목양 확인 필요",
+      "shared": "확인 필요",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_189",
+      "name": "체리",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "서양체리"
+      ],
+      "mok_grade": "확인 필요",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "붉은 베리류 — 토양 호환 추정. 사용자 명시 항목. 목양 자료 없음",
+      "alternatives": [],
+      "caution": "목양 확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_190",
+      "name": "복분자",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "라즈베리"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_191",
+      "name": "무화과",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "피그"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_192",
+      "name": "오디",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "뽕열매",
+        "멀베리"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 O. 목양 베리류 부담 추정",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_193",
+      "name": "석류",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "포메그래닛"
+      ],
+      "mok_grade": "확인 필요",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 O",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_194",
+      "name": "감",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "단감",
+        "홍시",
+        "곶감"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △, 토양 O",
+      "alternatives": [],
+      "caution": "목양 소량",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_195",
+      "name": "복숭아",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "피치",
+        "천도복숭아"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "중성 과일 — 양쪽 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_196",
+      "name": "자두",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "플럼"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "중성 과일",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_197",
+      "name": "살구",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "에프리코트"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "중성 과일",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_198",
+      "name": "매실",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "우메"
+      ],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "신맛 과일 — 목양 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_199",
+      "name": "포도(캠벨)",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "적포도"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_200",
+      "name": "청포도",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "샤인머스캣",
+        "그린그레이프"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX, 토양 O",
+      "alternatives": [],
+      "caution": "목양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_201",
+      "name": "건포도",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "레이즌"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "포도 가공",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_202",
+      "name": "크랜베리",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_203",
+      "name": "구기자",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "고지베리"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O (반대 케이스)",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_204",
+      "name": "대추",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "대조",
+        "쥬쥬베"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_205",
+      "name": "용과",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "드래곤프루트"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "열대 과일",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_206",
+      "name": "파파야",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "열대 과일 — 중성 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_207",
+      "name": "두리안",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "열성 열대 과일",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_208",
+      "name": "코코넛",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "열대",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_209",
+      "name": "아세로라",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "비타민C 베리",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_210",
+      "name": "유자",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "감귤류",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_211",
+      "name": "호두",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "월넛"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 X",
+      "alternatives": [],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_212",
+      "name": "잣",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "파인넛"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 X",
+      "alternatives": [],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_213",
+      "name": "밤",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "체스트넛"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 견과",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_214",
+      "name": "은행",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "징코"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 X",
+      "alternatives": [],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_215",
+      "name": "아몬드",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_216",
+      "name": "캐슈넛",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "캐슈"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_217",
+      "name": "땅콩",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "피넛"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_218",
+      "name": "피스타치오",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_219",
+      "name": "마카다미아",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "견과류 카테고리",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_220",
+      "name": "피칸",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "호두과 견과",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_221",
+      "name": "헤이즐넛",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "개암"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "견과류 카테고리",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_222",
+      "name": "브라질너트",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "견과류 카테고리",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_223",
+      "name": "도토리",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "상수리",
+        "아콘"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 X 명시",
+      "alternatives": [],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_224",
+      "name": "해바라기씨",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "선플라워시드"
+      ],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "씨앗류 — 견과 호환",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_225",
+      "name": "호박씨",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "펌프킨시드"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "호박 공유 — 씨앗 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_226",
+      "name": "치아씨",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "치아시드"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "중성 씨앗 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_227",
+      "name": "아마씨",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "플랙스시드"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "중성 씨앗 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_228",
+      "name": "참깨",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [
+        "흑임자",
+        "검은깨",
+        "세서미"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "참기름 등급(목양 O, 토양 X) 따름",
+      "alternatives": [],
+      "caution": "토양 부담",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_229",
+      "name": "들깨",
+      "icon": "🌰",
+      "category": "견과·씨앗",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "들기름 등급 따름",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "제한적 공유",
+      "source": "추정"
+    },
+    {
+      "id": "food_230",
+      "name": "소금",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "천일염",
+        "꽃소금",
+        "바다소금"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "기본 양념 — 양쪽 허용",
+      "alternatives": [],
+      "caution": "과량 주의",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_231",
+      "name": "설탕",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "백설탕",
+        "흑설탕",
+        "갈색설탕"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 양쪽 O",
+      "alternatives": [],
+      "caution": "과량 주의",
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_232",
+      "name": "꿀",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "벌꿀",
+        "허니"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [
+        "설탕(공유)"
+      ],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_233",
+      "name": "올리고당",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "감미료",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_234",
+      "name": "조청·물엿",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "라이스시럽"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "쌀 기반 감미료",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_235",
+      "name": "메이플시럽",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "천연 감미료",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_236",
+      "name": "식초",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "사과식초",
+        "현미식초",
+        "2배식초"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "기본 양념 — 일반 허용",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_237",
+      "name": "파",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "대파",
+        "쪽파",
+        "실파"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX 향신료 전면",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_238",
+      "name": "양파",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "어니언"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_239",
+      "name": "후추",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "블랙페퍼",
+        "화이트페퍼"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_240",
+      "name": "계피",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "시나몬"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_241",
+      "name": "겨자",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "머스터드",
+        "연겨자"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_242",
+      "name": "카레",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "커리",
+        "커리가루"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_243",
+      "name": "고추냉이",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "와사비"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "매운 향신료 — 토양 향신류 전면 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_244",
+      "name": "바질",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "스위트바질"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "허브 향신료 — 토양 향신류 주의",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_245",
+      "name": "오레가노",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "허브 향신료",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_246",
+      "name": "로즈마리",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "허브 향신료",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_247",
+      "name": "타임",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "허브 향신료",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_248",
+      "name": "박하",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "민트",
+        "페퍼민트"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "청량 허브 — 양쪽 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_249",
+      "name": "딜",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "허브 향신료",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_250",
+      "name": "차이브",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "서양실파"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "파속 — 토양 파류 XX 따름",
+      "alternatives": [],
+      "caution": "토양 부담",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_251",
+      "name": "세이지",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "허브 향신료",
+      "alternatives": [],
+      "caution": "토양 소량",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_252",
+      "name": "라벤더",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "진정 허브 — 양쪽 호환 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_253",
+      "name": "참기름",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "세서미오일"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 X",
+      "alternatives": [
+        "들기름(△ 소량)",
+        "카놀라유(공유)"
+      ],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_254",
+      "name": "들기름",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "페릴라오일"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 △ 소량",
+      "alternatives": [
+        "카놀라유(공유)"
+      ],
+      "caution": "토양 0.5T 이하",
+      "shared": "제한적 공유",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_255",
+      "name": "콩기름",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "대두유",
+        "소이오일"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_256",
+      "name": "카놀라유",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "채종유"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유 — 권장 공유 기름",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능(권장)",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_257",
+      "name": "아보카도유",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_258",
+      "name": "올리브유",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "엑스트라버진"
+      ],
+      "mok_grade": "△",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 △, 토양 O",
+      "alternatives": [
+        "카놀라유(공유)"
+      ],
+      "caution": "목양 소량",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_259",
+      "name": "포도씨유",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "그레이프시드오일"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O",
+      "alternatives": [
+        "카놀라유(공유)"
+      ],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_260",
+      "name": "옥수수유",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "콘오일"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "옥수수 등급 따름",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_261",
+      "name": "해바라기유",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "선플라워오일"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "식물성 기름 — 중성 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_262",
+      "name": "코코넛오일",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "열대 기름",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_263",
+      "name": "인삼",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "수삼",
+        "백삼"
+      ],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_264",
+      "name": "홍삼",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O, 토양 XX",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_265",
+      "name": "녹용",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 X. 목양 보양 호환",
+      "alternatives": [],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_266",
+      "name": "당귀",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "보혈 약재 — 목양 호환",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_267",
+      "name": "천궁",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "한약재",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_268",
+      "name": "작약",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "확인 필요",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "한약재 — 음허 보조 추정",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_269",
+      "name": "황기",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "보기 약재",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "추정"
+    },
+    {
+      "id": "food_270",
+      "name": "알로에",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX, 토양 O",
+      "alternatives": [],
+      "caution": "목양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_271",
+      "name": "커피",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "아메리카노",
+        "에스프레소"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 양쪽 O — 1일 1잔",
+      "alternatives": [],
+      "caution": "1일 1잔 권장",
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_272",
+      "name": "녹차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "말차"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 양쪽 △",
+      "alternatives": [],
+      "caution": "양쪽 소량",
+      "shared": "제한적 공유",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_273",
+      "name": "홍차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "블랙티"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "발효차 — 목양 호환, 토양 카페인 주의",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_274",
+      "name": "우롱차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "오룡차"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "반발효차",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_275",
+      "name": "보이차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "푸얼차"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "후발효차",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_276",
+      "name": "국화차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "확인 필요",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 O 명시. 목양 자료 없음",
+      "alternatives": [],
+      "caution": "목양 확인 필요",
+      "shared": "확인 필요",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_277",
+      "name": "캐모마일",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "카모마일"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "허브차 — 양쪽 △ 추정",
+      "alternatives": [],
+      "caution": "양쪽 소량",
+      "shared": "제한적 공유",
+      "source": "추정"
+    },
+    {
+      "id": "food_278",
+      "name": "페퍼민트차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "민트차"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "청량 허브차",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_279",
+      "name": "생강차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 X 명시",
+      "alternatives": [],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_280",
+      "name": "대추차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "대추 등급(목양 O, 토양 XX) 따름",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_281",
+      "name": "인삼차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "인삼 등급 따름",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_282",
+      "name": "홍삼차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "XX",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "홍삼 등급 따름",
+      "alternatives": [],
+      "caution": "토양 절대금기",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_283",
+      "name": "모과차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "X",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X 명시",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_284",
+      "name": "보리차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "보리 등급 따름",
+      "alternatives": [
+        "옥수수수염차"
+      ],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_285",
+      "name": "옥수수수염차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "옥수수차"
+      ],
+      "mok_grade": "O",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "옥수수 등급 따름",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유불가",
+      "source": "추정"
+    },
+    {
+      "id": "food_286",
+      "name": "둥굴레차",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "순한 차 — 중성",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "공유가능",
+      "source": "추정"
+    },
+    {
+      "id": "food_287",
+      "name": "더운물",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "뜨거운물",
+        "따뜻한물"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O 명시. 토양은 얼음 O — 따뜻한물은 부담",
+      "alternatives": [],
+      "caution": "토양 미온수",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_288",
+      "name": "얼음",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "냉수",
+        "찬물"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 O 명시. 목양은 더운물 O",
+      "alternatives": [],
+      "caution": "목양 부담",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_289",
+      "name": "알칼리음료수",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "알칼리수",
+        "미네랄워터"
+      ],
+      "mok_grade": "O",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 공유",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_290",
+      "name": "가공음료수",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "탄산음료",
+        "주스",
+        "청량음료"
+      ],
+      "mok_grade": "X",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 양쪽 X",
+      "alternatives": [
+        "물",
+        "알칼리음료"
+      ],
+      "caution": "양쪽 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_291",
+      "name": "맥주",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "라거",
+        "에일"
+      ],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X. 보리 기반",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_292",
+      "name": "와인",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "레드와인",
+        "화이트와인"
+      ],
+      "mok_grade": "XX",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 XX. 포도 기반",
+      "alternatives": [],
+      "caution": "목양 절대금기",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_293",
+      "name": "소주",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "증류주 — 양쪽 알코올 부담",
+      "alternatives": [],
+      "caution": "양쪽 소량",
+      "shared": "제한적 공유",
+      "source": "추정"
+    },
+    {
+      "id": "food_294",
+      "name": "청주",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "사케",
+        "정종"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "쌀 발효주",
+      "alternatives": [
+        "배즙(연육)"
+      ],
+      "caution": "양쪽 소량",
+      "shared": "제한적 공유",
+      "source": "추정"
+    },
+    {
+      "id": "food_295",
+      "name": "막걸리",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "탁주"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "쌀 발효주",
+      "alternatives": [],
+      "caution": "양쪽 소량",
+      "shared": "제한적 공유",
+      "source": "추정"
+    },
+    {
+      "id": "food_296",
+      "name": "미림",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "맛술"
+      ],
+      "mok_grade": "△",
+      "to_grade": "△",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "쌀 조리주 — 배즙으로 대체 권장",
+      "alternatives": [
+        "배즙"
+      ],
+      "caution": "배즙 대체",
+      "shared": "제한적 공유",
+      "source": "추정"
+    },
+    {
+      "id": "food_297",
+      "name": "비타민 A",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O 명시",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_298",
+      "name": "비타민 C",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O 명시",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_299",
+      "name": "비타민 D",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "O",
+      "to_grade": "확인 필요",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 O 명시",
+      "alternatives": [],
+      "caution": "확인 필요",
+      "shared": "확인 필요",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_300",
+      "name": "비타민 E",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [],
+      "mok_grade": "X",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 목양 X, 토양 O (반대 케이스)",
+      "alternatives": [],
+      "caution": "목양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_301",
+      "name": "비타민 B",
+      "icon": "🧂",
+      "category": "양념·기름·향신료·약재·음료",
+      "alias": [
+        "비타민B군"
+      ],
+      "mok_grade": "O",
+      "to_grade": "X",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "ecmed.org 토양 X 명시",
+      "alternatives": [],
+      "caution": "토양 해로움",
+      "shared": "공유불가",
+      "source": "ecmed"
+    },
+    {
+      "id": "food_302",
+      "name": "배즙",
+      "icon": "🍎",
+      "category": "과일",
+      "alias": [
+        "배주스"
+      ],
+      "mok_grade": "OO",
+      "to_grade": "O",
+      "mok_note": "",
+      "to_note": "",
+      "ground_truth": "배 등급 따름. 천연 연육·잡내제거 (미림/청주 대체)",
+      "alternatives": [],
+      "caution": null,
+      "shared": "공유가능(연육제 핵심)",
+      "source": "ecmed"
+    }
+  ]
+};
+
 // ========== App 모듈 ==========
 const App = (() => {
   const LS = {
@@ -12278,7 +18020,8 @@ const App = (() => {
     activeTab: 'bch_v4_active_tab',
     activeQuick: 'bch_v4_active_quick',
     activeFolder: 'bch_v4_active_folder',
-    recentRecovery: 'bch_v4_recent_recovery'
+    recentRecovery: 'bch_v4_recent_recovery',
+    foodsFilter: 'bch_v4_foods_filter'
   };
 
   function read(key, def) {
@@ -12303,6 +18046,7 @@ const App = (() => {
       write(LS.activeTab, name);
       if (name === 'shopping') Shopping.render();
       if (name === 'favorites') Favorites.render();
+      if (name === 'foods') Foods.render();
     }
   };
 
@@ -12921,6 +18665,314 @@ const App = (() => {
     }
   };
 
+  // ===== 식품 사전 (Foods) =====
+  const GRADE_ORDER = { 'OO': 0, 'O': 1, '△': 2, 'X': 3, 'XX': 4, '?': 5, '': 6 };
+  const GRADE_CLASS = { 'OO': 'OO', 'O': 'O', '△': 'tri', 'X': 'X', 'XX': 'XX', '?': 'q' };
+  const SHARE_LABEL = {
+    'both-OO': '최적 공유 (둘 다 OO)',
+    'both-O+': '공유 가능 (둘 다 O 이상)',
+    'mok-only': '목양만 안전',
+    'to-only': '토양만 안전',
+    'mixed': '한쪽만 가능 (주의)',
+    'none': '둘 다 부적합',
+    'unknown': '확인 필요'
+  };
+  function shareStatus(food) {
+    const m = (food.mok_grade || '?').trim();
+    const t = (food.to_grade || '?').trim();
+    if (m === '?' || t === '?') return 'unknown';
+    const safe = g => g === 'OO' || g === 'O';
+    const bad = g => g === 'X' || g === 'XX';
+    if (m === 'OO' && t === 'OO') return 'both-OO';
+    if (safe(m) && safe(t)) return 'both-O+';
+    if (bad(m) && bad(t)) return 'none';
+    if (safe(m) && bad(t)) return 'mok-only';
+    if (safe(t) && bad(m)) return 'to-only';
+    return 'mixed';
+  }
+  function bestGradeRank(food) {
+    return Math.min(
+      GRADE_ORDER[food.mok_grade] ?? 6,
+      GRADE_ORDER[food.to_grade] ?? 6
+    );
+  }
+  function gradeBadge(label, grade) {
+    const g = (grade || '?').trim();
+    const cls = GRADE_CLASS[g] || 'q';
+    const disp = g === '?' ? '?' : g;
+    return '<span class="v4-grade-badge v4-grade-' + cls + '"><span class="gb-label">' + escape(label) + '</span>' + escape(disp) + '</span>';
+  }
+  function cardBorderClass(food) {
+    // 둘 중 더 좋은 등급으로 색
+    const m = food.mok_grade || '?';
+    const t = food.to_grade || '?';
+    const best = (GRADE_ORDER[m] <= GRADE_ORDER[t]) ? m : t;
+    return 'border-' + (GRADE_CLASS[best] || 'q');
+  }
+
+  const Foods = {
+    state: {
+      text: '',
+      constitution: 'all',
+      sort: 'name',
+      grades: ['OO', 'O', '△', 'X', 'XX', '?'],
+      categories: [] // empty = all
+    },
+    _searchTimer: null,
+    _rendered: false,
+
+    init() {
+      const saved = read(LS.foodsFilter, null);
+      if (saved) Object.assign(Foods.state, saved);
+
+      const $ = id => document.getElementById(id);
+      if (!$('ff-text')) return;
+      $('ff-text').value = Foods.state.text;
+      $('ff-constitution').value = Foods.state.constitution;
+      $('ff-sort').value = Foods.state.sort;
+
+      $('ff-text').addEventListener('input', e => {
+        clearTimeout(Foods._searchTimer);
+        Foods._searchTimer = setTimeout(() => {
+          Foods.state.text = e.target.value.trim();
+          Foods.persist();
+          Foods.render();
+        }, 200);
+      });
+      $('ff-constitution').addEventListener('change', e => {
+        Foods.state.constitution = e.target.value;
+        Foods.persist(); Foods.render();
+      });
+      $('ff-sort').addEventListener('change', e => {
+        Foods.state.sort = e.target.value;
+        Foods.persist(); Foods.render();
+      });
+      document.querySelectorAll('#ff-grade .v4-chip').forEach(chip => {
+        // 초기 active 반영
+        chip.classList.toggle('active', Foods.state.grades.includes(chip.dataset.val));
+        chip.addEventListener('click', () => {
+          chip.classList.toggle('active');
+          Foods.state.grades = Array.from(document.querySelectorAll('#ff-grade .v4-chip.active')).map(c => c.dataset.val);
+          Foods.persist(); Foods.render();
+        });
+      });
+      $('ff-reset').addEventListener('click', () => {
+        Foods.state = { text: '', constitution: 'all', sort: 'name', grades: ['OO','O','△','X','XX','?'], categories: [] };
+        Foods.persist();
+        $('ff-text').value = '';
+        $('ff-constitution').value = 'all';
+        $('ff-sort').value = 'name';
+        document.querySelectorAll('#ff-grade .v4-chip').forEach(c => c.classList.add('active'));
+        Foods.renderCategoryChips();
+        Foods.render();
+      });
+
+      Foods.renderCategoryChips();
+    },
+
+    getCategories() {
+      const set = new Set();
+      (FOOD_DICT.foods || []).forEach(f => { if (f.category) set.add(f.category); });
+      return Array.from(set).sort();
+    },
+
+    renderCategoryChips() {
+      const wrap = document.getElementById('ff-categories');
+      if (!wrap) return;
+      const cats = Foods.getCategories();
+      if (!cats.length) {
+        wrap.innerHTML = '<span style="color:#888;font-size:0.85rem;">식품 사전 데이터가 비어 있습니다. (FOOD_DICT.foods inject 대기 중)</span>';
+        return;
+      }
+      wrap.innerHTML = cats.map(c => {
+        const active = Foods.state.categories.includes(c) ? ' active' : '';
+        return '<span class="v4-chip' + active + '" data-cat="' + escape(c) + '">' + escape(c) + '</span>';
+      }).join('');
+      wrap.querySelectorAll('.v4-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const cat = chip.dataset.cat;
+          const idx = Foods.state.categories.indexOf(cat);
+          if (idx >= 0) Foods.state.categories.splice(idx, 1);
+          else Foods.state.categories.push(cat);
+          chip.classList.toggle('active');
+          Foods.persist();
+          Foods.render();
+        });
+      });
+    },
+
+    persist() {
+      write(LS.foodsFilter, Foods.state);
+    },
+
+    filtered() {
+      const arr = FOOD_DICT.foods || [];
+      const txt = (Foods.state.text || '').toLowerCase();
+      const cats = Foods.state.categories;
+      const grades = Foods.state.grades;
+      const cons = Foods.state.constitution;
+
+      return arr.filter(f => {
+        // 검색 (이름·alias·카테고리)
+        if (txt) {
+          const hay = [
+            f.name || '',
+            (f.alias || []).join(' '),
+            f.category || ''
+          ].join(' ').toLowerCase();
+          if (!hay.includes(txt)) return false;
+        }
+        // 카테고리
+        if (cats.length && !cats.includes(f.category)) return false;
+        // 등급 필터 (둘 중 하나라도 보이는 등급이면 통과)
+        const m = f.mok_grade || '?';
+        const t = f.to_grade || '?';
+        if (!grades.includes(m) && !grades.includes(t)) return false;
+        // 체질 안전성
+        const safe = g => g === 'OO' || g === 'O';
+        if (cons === 'mok-safe' && !safe(m)) return false;
+        if (cons === 'to-safe' && !safe(t)) return false;
+        if (cons === 'shareable' && !(safe(m) && safe(t))) return false;
+        return true;
+      });
+    },
+
+    sorted(list) {
+      const s = Foods.state.sort;
+      const copy = list.slice();
+      if (s === 'name') copy.sort((a,b) => (a.name || '').localeCompare(b.name || '', 'ko'));
+      else if (s === 'category') copy.sort((a,b) => {
+        const c = (a.category || '').localeCompare(b.category || '', 'ko');
+        return c !== 0 ? c : (a.name || '').localeCompare(b.name || '', 'ko');
+      });
+      else if (s === 'grade') copy.sort((a,b) => bestGradeRank(a) - bestGradeRank(b));
+      return copy;
+    },
+
+    render() {
+      const grid = document.getElementById('ff-grid');
+      const head = document.getElementById('ff-grid-head');
+      const empty = document.getElementById('ff-empty');
+      const count = document.getElementById('ff-count');
+      if (!grid) return;
+
+      // 카테고리 chip이 아직 렌더 안됐다면 (데이터 늦게 들어온 경우)
+      if (!document.querySelector('#ff-categories .v4-chip') && (FOOD_DICT.foods || []).length) {
+        Foods.renderCategoryChips();
+      }
+
+      const list = Foods.sorted(Foods.filtered());
+      const total = (FOOD_DICT.foods || []).length;
+
+      if (head) head.textContent = '식품 (' + list.length + '개 / 전체 ' + total + ')';
+      if (count) count.textContent = list.length + '개 결과';
+
+      if (!list.length) {
+        grid.innerHTML = '';
+        if (empty) {
+          empty.style.display = 'block';
+          empty.textContent = total === 0
+            ? '식품 사전 데이터가 비어 있습니다. (FOOD_DICT.foods inject 대기 중)'
+            : '조건에 맞는 식품이 없어요. 필터를 완화해 보세요.';
+        }
+        return;
+      }
+      if (empty) empty.style.display = 'none';
+
+      grid.innerHTML = list.map(f => {
+        const share = shareStatus(f);
+        return ''
+          + '<div class="v4-food-card ' + cardBorderClass(f) + '" onclick="App.Foods.openModal(\'' + escape(f.id || f.name) + '\')">'
+          + '  <div class="ff-name">' + (f.icon ? '<span class="ff-icon">' + escape(f.icon) + '</span>' : '') + escape(f.name || '(이름 없음)') + '</div>'
+          + '  <div class="ff-cat">' + escape(f.category || '') + '</div>'
+          + '  <div class="ff-grades">'
+          +      gradeBadge('목양', f.mok_grade) + gradeBadge('토양', f.to_grade)
+          + '  </div>'
+          + '  <div class="ff-share">' + escape(SHARE_LABEL[share] || '') + '</div>'
+          + '</div>';
+      }).join('');
+    },
+
+    findFood(key) {
+      const arr = FOOD_DICT.foods || [];
+      return arr.find(f => (f.id && f.id === key) || f.name === key);
+    },
+
+    openModal(key) {
+      const f = Foods.findFood(key);
+      if (!f) return;
+      const share = shareStatus(f);
+      const aliasText = (f.alias && f.alias.length) ? f.alias.join(' · ') : '';
+      const altList = (f.alternatives || []).map(a =>
+        '<span class="v4-food-alt" onclick="App.Foods.openModal(\'' + escape(a) + '\')">' + escape(a) + '</span>'
+      ).join('') || '<span style="color:#888;">정보 없음</span>';
+
+      // 관련 레시피 (RECIPES_ALL 에서 ingredients에 식품명 포함)
+      const fname = (f.name || '').trim();
+      let related = [];
+      try {
+        related = (typeof RECIPES_ALL !== 'undefined' ? RECIPES_ALL : [])
+          .filter(r => {
+            const ing = r.ingredients || r.재료 || [];
+            if (Array.isArray(ing)) {
+              return ing.some(x => {
+                const s = typeof x === 'string' ? x : (x && (x.name || x.재료 || ''));
+                return s && s.indexOf(fname) >= 0;
+              });
+            }
+            if (typeof ing === 'string') return ing.indexOf(fname) >= 0;
+            return false;
+          })
+          .slice(0, 12);
+      } catch(e) { related = []; }
+
+      const relatedHtml = related.length
+        ? '<ul>' + related.map(r =>
+            '<li><a href="#" onclick="App.Modal.open(\'' + escape(r._id) + '\');document.getElementById(\'modal-foods\').style.display=\'none\';return false;">' + escape(r.name) + '</a></li>'
+          ).join('') + '</ul>'
+        : '<div style="color:#888;font-size:0.9rem;">이 식품을 사용하는 레시피가 아직 없어요.</div>';
+
+      const groundHtml = f.ground_truth
+        ? '<blockquote style="margin:8px 0;padding:10px 14px;background:#f5f8fb;border-left:3px solid #2d4a6b;font-size:0.9rem;color:#333;">' + escape(f.ground_truth) + '</blockquote>'
+        : '<div style="color:#888;font-size:0.9rem;">근거 정보 미수록</div>';
+
+      const cautionHtml = f.caution
+        ? '<div style="color:#c62828;font-size:0.9rem;">⚠ ' + escape(f.caution) + '</div>'
+        : '<div style="color:#888;font-size:0.9rem;">특별 주의사항 없음</div>';
+
+      const html = ''
+        + '<button class="v4-modal-close" onclick="document.getElementById(\'modal-foods\').style.display=\'none\'">×</button>'
+        + '<h2>' + (f.icon ? f.icon + ' ' : '') + escape(f.name || '') + '</h2>'
+        + '<div class="v4-food-alias">카테고리: <b>' + escape(f.category || '미분류') + '</b>' + (aliasText ? ' · 별칭: ' + escape(aliasText) : '') + '</div>'
+        + '<h3>8체질 등급</h3>'
+        + '<table class="v4-food-grade-table">'
+        + '  <tr><th style="width:120px;">체질</th><th>등급</th><th>한줄 평</th></tr>'
+        + '  <tr><td>김영상 (목양)</td><td>' + gradeBadge('목양', f.mok_grade) + '</td><td>' + escape(f.mok_note || '') + '</td></tr>'
+        + '  <tr><td>김혜인 (토양)</td><td>' + gradeBadge('토양', f.to_grade) + '</td><td>' + escape(f.to_note || '') + '</td></tr>'
+        + '</table>'
+        + '<h3>공유여부</h3>'
+        + '<div style="font-size:0.95rem;color:#2d4a6b;font-weight:600;">' + escape(SHARE_LABEL[share] || '') + '</div>'
+        + '<h3>근거 (ground truth)</h3>' + groundHtml
+        + '<h3>대체재</h3><div>' + altList + '</div>'
+        + '<h3>주의사항</h3>' + cautionHtml
+        + '<h3>관련 레시피</h3>' + relatedHtml;
+
+      let overlay = document.getElementById('modal-foods');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'modal-foods';
+        overlay.className = 'v4-modal-overlay';
+        overlay.innerHTML = '<div class="v4-modal" id="modal-foods-content"></div>';
+        document.body.appendChild(overlay);
+        overlay.addEventListener('click', e => {
+          if (e.target === overlay) overlay.style.display = 'none';
+        });
+      }
+      document.getElementById('modal-foods-content').innerHTML = html;
+      overlay.style.display = 'flex';
+    }
+  };
+
   // 유틸
   function escape(s) {
     if (s == null) return '';
@@ -12929,7 +18981,7 @@ const App = (() => {
   // 전역 노출
   window.escape_v4 = escape;
 
-  return { Tabs, Search, Cards, Modal, Favorites, Shopping, Recovery, Dining, Occasions };
+  return { Tabs, Search, Cards, Modal, Favorites, Shopping, Recovery, Dining, Occasions, Foods };
 })();
 
 // === DOMContentLoaded ===
@@ -12938,6 +18990,7 @@ document.addEventListener('DOMContentLoaded', () => {
   App.Search.init();
   App.Recovery.init();
   App.Shopping.initSearch();
+  App.Foods.init();
   App.Search.apply();
 
   // 모달 외부 클릭
@@ -12946,7 +18999,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   // ESC 닫기
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') App.Modal.close();
+    if (e.key === 'Escape') {
+      App.Modal.close();
+      const fm = document.getElementById('modal-foods');
+      if (fm) fm.style.display = 'none';
+    }
   });
 
   // === v3 보존 영역의 정적 recipe-card도 클릭 시 v2 황금 모달 띄우기 ===
