@@ -19006,6 +19006,59 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // === Android PWA 뒤로가기 처리 ===
+  // 모달이 열려있으면 모달만 닫고, 그 외에는 한 번 더 누를 때 종료
+  (function setupAndroidBack() {
+    if (!('pushState' in history)) return;
+    function pushSentinel() {
+      try { history.pushState({_bch: 'sentinel', t: Date.now()}, '', location.href); } catch(_) {}
+    }
+    pushSentinel();
+    let exitArmed = false;
+    let exitTimer = null;
+    let toastEl = null;
+    function showExitToast() {
+      if (toastEl) toastEl.remove();
+      toastEl = document.createElement('div');
+      toastEl.textContent = '한 번 더 누르면 종료돼요';
+      toastEl.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a2636;color:white;padding:12px 22px;border-radius:25px;font-size:14px;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,0.3);font-weight:500;pointer-events:none;';
+      document.body.appendChild(toastEl);
+      setTimeout(() => { if (toastEl) toastEl.style.opacity = '0'; toastEl && (toastEl.style.transition = 'opacity 0.3s'); }, 1600);
+    }
+    function clearExit() {
+      exitArmed = false;
+      if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
+      if (toastEl) { toastEl.remove(); toastEl = null; }
+    }
+    window.addEventListener('popstate', function() {
+      // 1순위: 식품 모달 닫기
+      const foodsModal = document.getElementById('modal-foods');
+      if (foodsModal && (foodsModal.classList.contains('open') || foodsModal.style.display !== 'none')) {
+        foodsModal.style.display = 'none';
+        foodsModal.classList.remove('open');
+        pushSentinel();
+        return;
+      }
+      // 2순위: 레시피·즐겨찾기 모달 닫기
+      const recipeModal = document.getElementById('modal-overlay');
+      if (recipeModal && recipeModal.classList.contains('open')) {
+        try { App.Modal.close(); } catch(_) { recipeModal.classList.remove('open'); }
+        pushSentinel();
+        return;
+      }
+      // 3순위: 첫 누름 — 종료 안내 토스트
+      if (!exitArmed) {
+        exitArmed = true;
+        showExitToast();
+        exitTimer = setTimeout(clearExit, 2000);
+        pushSentinel();
+        return;
+      }
+      // 4순위: 두 번째 누름 — 자연 종료 (popstate 그대로 흘려보냄)
+      clearExit();
+    });
+  })();
+
   // === v3 보존 영역의 정적 recipe-card도 클릭 시 v2 황금 모달 띄우기 ===
   // 카드 안의 h4 텍스트(레시피명)와 RECIPES_ALL의 name 매칭
   function normName(s) {
